@@ -1,3 +1,7 @@
+## 0.3.97
+
+- Check the idle group queue every 45 seconds with a joined private channel. Commands still wake immediately and disconnected recovery checks run every 15 seconds.
+
 ## 0.3.96
 
 - Confirm a single successfully completed simplex page using the IPP impression counter when a printer leaves its sheet counter at zero. Preserve uncertain and conflicting results.

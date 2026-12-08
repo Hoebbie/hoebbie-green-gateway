@@ -855,6 +855,7 @@ let reconnectTimer = null;
 let refreshTimer = null;
 let heartbeatTimer = null;
 let joinTimer = null;
+let joinedRealtimeSocket = null;
 let realtimeRef = 0;
 let reconnectDelay = 5_000;
 
@@ -915,6 +916,7 @@ async function connectRealtime() {
         if (message[4]?.status === "ok") {
           if (joinTimer) clearTimeout(joinTimer);
           joinTimer = null;
+          joinedRealtimeSocket = socket;
           reconnectDelay = 5_000;
           console.info("gateway.realtime_joined");
           musicReportPolicy.reset();
@@ -938,6 +940,7 @@ async function connectRealtime() {
     socket.addEventListener("close", () => {
       if (realtimeSocket !== socket) return;
       clearRealtimeTimers();
+      joinedRealtimeSocket = null;
       realtimeSocket = null;
       console.warn("gateway.realtime_closed");
       scheduleReconnect();
@@ -955,7 +958,13 @@ const groupRecoveryProbe = new GroupRecoveryProbe({
   getSession: () => recoverySession,
   claim: () => musicGroupCommandDrain.request()
 });
-setInterval(() => { void groupRecoveryProbe.request().catch(() => console.error("gateway.group_recovery_failed")); }, GROUP_COMMAND_RECOVERY_INTERVAL_MS);
+let lastGroupProbe = -Infinity;
+setInterval(() => {
+  const now = performance.now();
+  if (joinedRealtimeSocket?.readyState === WebSocket.OPEN && now - lastGroupProbe < GROUP_COMMAND_RECOVERY_INTERVAL_MS - 100) return;
+  lastGroupProbe = now;
+  void groupRecoveryProbe.request().catch(() => console.error("gateway.group_recovery_failed"));
+}, 15_000);
 setInterval(() => {
   const counts = groupRecoveryProbe.takeCounts();
   if (counts.checks) console.info(JSON.stringify({ event: "group_recovery_summary", source: "green", windowSeconds: 300, ...counts }));

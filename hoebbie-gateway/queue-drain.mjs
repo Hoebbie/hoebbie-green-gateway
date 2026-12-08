@@ -2,7 +2,7 @@
 // Supabase Broadcast is missed. They expire after 90 seconds, so the focused
 // recovery pass keeps ample margin without polling unrelated workers.
 export const GROUP_COMMAND_LIFETIME_MS = 90_000;
-export const GROUP_COMMAND_RECOVERY_INTERVAL_MS = 15_000;
+export const GROUP_COMMAND_RECOVERY_INTERVAL_MS = 45_000;
 
 export class BoundedQueueDrain {
   #active = null;
