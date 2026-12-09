@@ -66,7 +66,7 @@ export function personalProfileStatusConfig(value) {
     batteryLevelEntityId: requiredEntityId(parsed.battery_level_entity_id, sensorEntityId),
     batteryStateEntityId: requiredEntityId(parsed.battery_state_entity_id, sensorEntityId),
     locationEntityId: requiredEntityId(parsed.location_entity_id, trackerEntityId),
-    profileKey: parsed.profile_key === "profile-lars" ? parsed.profile_key : null,
+    profileKey: typeof parsed.profile_key === "string" && /^profile-[a-z0-9][a-z0-9-]{0,71}$/.test(parsed.profile_key) ? parsed.profile_key : null,
     stepsEntityId: requiredEntityId(parsed.steps_entity_id, sensorEntityId),
     ...(vehicle ? { vehicle } : {})
   };
